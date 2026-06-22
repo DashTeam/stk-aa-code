@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.12...4.0)
 
-# root CMakeLists for the SuperTuxKart project
-project(SuperTuxKart)
-set(PROJECT_VERSION "git")
+# root CMakeLists for the SuperTuxKart AA project
+project("SuperTuxKart AdvanceAccess")
+set(PROJECT_VERSION "AA-git")
 
 add_definitions( -DSUPERTUXKART_VERSION="${PROJECT_VERSION}" )
 
@@ -143,7 +143,7 @@ endif()
 # Define install paths
 set(STK_INSTALL_BINARY_DIR "bin" CACHE
     STRING "Install executable to this directory, absolute or relative to CMAKE_INSTALL_PREFIX")
-set(STK_INSTALL_DATA_DIR "share/supertuxkart" CACHE
+set(STK_INSTALL_DATA_DIR "share/supertuxkart-AdvanceAccess" CACHE
     STRING "Install data folder to this directory, absolute or relative to CMAKE_INSTALL_PREFIX")
 
 # Define dependencies path
@@ -584,21 +584,21 @@ if(APPLE AND NOT IOS)
     set(STK_SOURCES ${STK_SOURCES} ${OSX_ICON_FILES})
 
     # build the executable and create an app bundle
-    add_executable(supertuxkart MACOSX_BUNDLE ${STK_SOURCES})
+    add_executable(supertuxkart-AdvanceAccess MACOSX_BUNDLE ${STK_SOURCES})
 
     find_library(APPKIT_LIBRARY AppKit)
-    target_link_libraries(supertuxkart ${APPKIT_LIBRARY})
+    target_link_libraries(supertuxkart-AdvanceAccess ${APPKIT_LIBRARY})
 
     # configure CMake to use a custom Info.plist
-    set_target_properties(supertuxkart PROPERTIES
+    set_target_properties(supertuxkart-AdvanceAccess PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST ${PROJECT_SOURCE_DIR}/data/SuperTuxKart-Info.plist)
 
     if(CMAKE_GENERATOR MATCHES "Xcode")
-        add_custom_command(TARGET supertuxkart POST_BUILD
-            COMMAND ln -f -s ${PROJECT_SOURCE_DIR}/data ${CMAKE_BINARY_DIR}/\${CONFIGURATION}/supertuxkart.app/Contents/Resources)
+        add_custom_command(TARGET supertuxkart-AdvanceAccess POST_BUILD
+            COMMAND ln -f -s ${PROJECT_SOURCE_DIR}/data ${CMAKE_BINARY_DIR}/\${CONFIGURATION}/supertuxkart-aa.app/Contents/Resources)
     else()
-        add_custom_command(TARGET supertuxkart POST_BUILD
-            COMMAND ln -f -s ${PROJECT_SOURCE_DIR}/data ${CMAKE_BINARY_DIR}/bin/supertuxkart.app/Contents/Resources)
+        add_custom_command(TARGET supertuxkart-AdvanceAccess POST_BUILD
+            COMMAND ln -f -s ${PROJECT_SOURCE_DIR}/data ${CMAKE_BINARY_DIR}/bin/supertuxkart-aa.app/Contents/Resources)
     endif()
 else()
     if (NOT WIN32)
@@ -622,8 +622,8 @@ else()
     if (IOS)
         file(GLOB IOS_ASSETS_FILES ${IOS_ASSETS} ${IOS_LAUNCHSCREEN} ${IOS_IMAGES_XCASSETS})
         set_source_files_properties(${IOS_ASSETS_FILES} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-        add_executable(supertuxkart ${STK_SOURCES} ${STK_RESOURCES} ${STK_HEADERS} ${IOS_ASSETS_FILES})
-        set_target_properties(supertuxkart PROPERTIES
+        add_executable(supertuxkart-AdvanceAccess ${STK_SOURCES} ${STK_RESOURCES} ${STK_HEADERS} ${IOS_ASSETS_FILES})
+        set_target_properties(supertuxkart-AdvanceAccess PROPERTIES
             MACOSX_BUNDLE_INFO_PLIST ${PROJECT_SOURCE_DIR}/data/SuperTuxKart-Info-iOS.plist
             XCODE_ATTRIBUTE_IPHONEOS_DEPLOYMENT_TARGET 13.0
             XCODE_ATTRIBUTE_INSTALL_PATH /Applications
@@ -632,17 +632,17 @@ else()
         if(CMAKE_GENERATOR MATCHES "Xcode")
             get_all_targets(supertuxkart_targets ${CMAKE_CURRENT_LIST_DIR})
             foreach(target IN LISTS supertuxkart_targets)
-                if (NOT target MATCHES "supertuxkart")
+                if (NOT target MATCHES "supertuxkart-AdvanceAccess")
                     set_target_properties(${target} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib$(EFFECTIVE_PLATFORM_NAME)/${target})
                 endif()
                 configure_xcode_defaults(${target})
             endforeach()
         endif()
     else()
-        add_executable(supertuxkart ${STK_SOURCES} ${STK_RESOURCES} ${STK_HEADERS})
+        add_executable(supertuxkart-AdvanceAccess ${STK_SOURCES} ${STK_RESOURCES} ${STK_HEADERS})
     endif()
     if (NOT WIN32)
-        target_link_libraries(supertuxkart ${PTHREAD_LIBRARY})
+        target_link_libraries(supertuxkart-AdvanceAccess ${PTHREAD_LIBRARY})
     endif()
 endif()
 
@@ -660,7 +660,7 @@ if(USE_SQLITE3)
         add_definitions(-DENABLE_SQLITE3)
         # include_directories conflicts with cryptokit_wrapper
         #include_directories("${SQLITE3_INCLUDEDIR}")
-        target_include_directories(supertuxkart PRIVATE "${SQLITE3_INCLUDEDIR}")
+        target_include_directories(supertuxkart-AdvanceAccess PRIVATE "${SQLITE3_INCLUDEDIR}")
         MESSAGE(STATUS "Use system libsqlite3: ${SQLITE3_LIBRARY}")
     endif()
 endif()
@@ -677,7 +677,7 @@ int main() {
 }
 " NO_LIBATOMIC_NEEDED)
 if (NOT NO_LIBATOMIC_NEEDED)
-    target_link_libraries(supertuxkart atomic)
+    target_link_libraries(supertuxkart-AdvanceAccess atomic)
 endif()
 
 # OpenSSL or MbedTLS
@@ -712,7 +712,7 @@ if (NOT USE_APPLE_NETWORK_LIBRARIES)
 endif()
 
 # Common library dependencies
-target_link_libraries(supertuxkart
+target_link_libraries(supertuxkart-AdvanceAccess
     bulletdynamics
     bulletcollision
     bulletmath
@@ -723,9 +723,9 @@ target_link_libraries(supertuxkart
     )
 
 if (USE_APPLE_NETWORK_LIBRARIES)
-    target_link_libraries(supertuxkart "-framework Foundation -framework CryptoKit" cryptokit_wrapper)
+    target_link_libraries(supertuxkart-AdvanceAccess "-framework Foundation -framework CryptoKit" cryptokit_wrapper)
 else()
-    target_link_libraries(supertuxkart ${CURL_LIBRARIES})
+    target_link_libraries(supertuxkart-AdvanceAccess ${CURL_LIBRARIES})
 endif()
 
 if (USE_SWITCH)
@@ -736,7 +736,7 @@ if (USE_SWITCH)
   find_library(ZLIB_LIBRARY NAMES z libz REQUIRED)
   find_library(PNG_LIBRARY NAMES png libpng REQUIRED)
   find_library(BZ2_LIBRARY NAMES bz2 libbz2 REQUIRED)
-  target_link_libraries(supertuxkart
+  target_link_libraries(supertuxkart-AdvanceAccess
     ${NX_LIBRARY}
     ${ZLIB_LIBRARY}
     ${FREETYPE_LIBRARIES}
@@ -756,43 +756,43 @@ endif()
 
 if(NOT SERVER_ONLY)
     if (USE_MOJOAL)
-        target_link_libraries(supertuxkart mojoal ${LIBSAMPLERATE_LIBRARY})
+        target_link_libraries(supertuxkart-AdvanceAccess mojoal ${LIBSAMPLERATE_LIBRARY})
     else()
-        target_link_libraries(supertuxkart ${OPENAL_LIBRARY})
+        target_link_libraries(supertuxkart-AdvanceAccess ${OPENAL_LIBRARY})
     endif()
 endif()
 
 if (${CMAKE_SYSTEM_NAME} MATCHES "SunOS")
-	target_link_libraries(supertuxkart nsl socket vorbisfile)
+	target_link_libraries(supertuxkart-AdvanceAccess nsl socket vorbisfile)
 endif()
 
 if (${CMAKE_SYSTEM_NAME} MATCHES "Haiku")
-	target_link_libraries(supertuxkart be network vorbisfile)
+	target_link_libraries(supertuxkart-AdvanceAccess be network vorbisfile)
 endif()
 
 if (USE_DNS_C)
-    target_link_libraries(supertuxkart dnsc)
+    target_link_libraries(supertuxkart-AdvanceAccess dnsc)
 else()
-    target_link_libraries(supertuxkart ${LIBRESOLV_LIBRARY})
+    target_link_libraries(supertuxkart-AdvanceAccess ${LIBRESOLV_LIBRARY})
 endif()
 
 if (USE_SQLITE3)
-    target_link_libraries(supertuxkart ${SQLITE3_LIBRARY})
+    target_link_libraries(supertuxkart-AdvanceAccess ${SQLITE3_LIBRARY})
 endif()
 
 if (USE_CRYPTO_OPENSSL)
-    target_link_libraries(supertuxkart ${OPENSSL_CRYPTO_LIBRARY})
+    target_link_libraries(supertuxkart-AdvanceAccess ${OPENSSL_CRYPTO_LIBRARY})
 elseif(NOT USE_APPLE_NETWORK_LIBRARIES)
-    target_link_libraries(supertuxkart ${MBEDCRYPTO_LIBRARY})
+    target_link_libraries(supertuxkart-AdvanceAccess ${MBEDCRYPTO_LIBRARY})
 endif()
 
 if(NOT SERVER_ONLY)
     if (APPLE AND NOT DLOPEN_MOLTENVK)
         find_library(MOLTENVK_LIBRARY NAMES MoltenVK libMoltenVK REQUIRED)
-        target_link_libraries(supertuxkart "-framework Metal -weak_framework IOSurface -framework QuartzCore ${MOLTENVK_LIBRARY}")
+        target_link_libraries(supertuxkart-AdvanceAccess "-framework Metal -weak_framework IOSurface -framework QuartzCore ${MOLTENVK_LIBRARY}")
     endif()
     if (IOS)
-        target_link_libraries(supertuxkart "-weak_framework CoreHaptics -framework QuartzCore -framework CoreGraphics -framework AVFoundation -framework AudioToolbox -framework Metal -framework GameController -framework OpenGLES -framework UIKit -framework CoreAudio -framework Foundation -framework GLKit")
+        target_link_libraries(supertuxkart-AdvanceAccess "-weak_framework CoreHaptics -framework QuartzCore -framework CoreGraphics -framework AVFoundation -framework AudioToolbox -framework Metal -framework GameController -framework OpenGLES -framework UIKit -framework CoreAudio -framework Foundation -framework GLKit")
         # tvOS doesn't have CoreMotion framwork
         include(CheckCSourceCompiles)
         set(prev_req_lib ${CMAKE_REQUIRED_LIBRARIES})
@@ -800,11 +800,11 @@ if(NOT SERVER_ONLY)
         check_c_source_compiles("int main() { return 0; }" COREMOTION_EXISTS)
         set(CMAKE_REQUIRED_LIBRARIES ${prev_req_lib})
         if (COREMOTION_EXISTS)
-            target_link_libraries(supertuxkart "-framework CoreMotion")
+            target_link_libraries(supertuxkart-AdvanceAccess "-framework CoreMotion")
         endif()
     endif()
 
-    target_link_libraries(supertuxkart
+    target_link_libraries(supertuxkart-AdvanceAccess
         ${SQUISH_LIBRARY}
         ${JPEG_LIBRARIES}
         ${OGGVORBIS_LIBRARIES}
@@ -816,33 +816,33 @@ if(NOT SERVER_ONLY)
         ${SDL2_LIBRARY}
         tinygettext)
     if(HAVE_OPUS)
-        target_link_libraries(supertuxkart ${OPUSFILE_LIBRARY})
+        target_link_libraries(supertuxkart-AdvanceAccess ${OPUSFILE_LIBRARY})
     endif()
     if (NOT NO_SHADERC)
-        target_link_libraries(supertuxkart ${SHADERC_LIBRARY})
+        target_link_libraries(supertuxkart-AdvanceAccess ${SHADERC_LIBRARY})
     endif()
 endif()
 
 if(UNIX AND NOT APPLE)
     if(USE_LIBBFD)
-        target_link_libraries(supertuxkart ${LIBBFD_LIBRARIES})
+        target_link_libraries(supertuxkart-AdvanceAccess ${LIBBFD_LIBRARIES})
         if (CMAKE_SYSTEM_NAME MATCHES "BSD")
-            target_link_libraries(supertuxkart  execinfo)
+            target_link_libraries(supertuxkart-AdvanceAccess  execinfo)
         endif()
     endif()
     if(USE_ASAN)
-        target_link_libraries(supertuxkart "-fsanitize=address")
+        target_link_libraries(supertuxkart-AdvanceAccess "-fsanitize=address")
     endif()
     if(USE_TSAN)
-        target_link_libraries(supertuxkart "-fsanitize=thread")
+        target_link_libraries(supertuxkart-AdvanceAccess "-fsanitize=thread")
     endif()
     if(USE_USAN)
-        target_link_libraries(supertuxkart "-fsanitize=undefined")
+        target_link_libraries(supertuxkart-AdvanceAccess "-fsanitize=undefined")
     endif()
 endif()
 
 if(BUILD_RECORDER)
-    target_link_libraries(supertuxkart ${OPENGLRECORDER_LIBRARY})
+    target_link_libraries(supertuxkart-AdvanceAccess ${OPENGLRECORDER_LIBRARY})
 endif()
 
 # FreeBSD does not search in /usr/local/lib, but at least Freetype is installed there :(
@@ -851,7 +851,7 @@ if(${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD")
 endif()
 
 if(HAIKU)
-    target_link_libraries(supertuxkart -lbe -lnetwork)
+    target_link_libraries(supertuxkart-AdvanceAccess -lbe -lnetwork)
 endif()
 
 # Wiiuse
@@ -859,48 +859,48 @@ endif()
 if(USE_WIIUSE)
     if(APPLE)
         find_library(BLUETOOTH_LIBRARY NAMES IOBluetooth PATHS /Developer/Library/Frameworks/IOBluetooth.framework)
-        target_link_libraries(supertuxkart wiiuse ${BLUETOOTH_LIBRARY})
+        target_link_libraries(supertuxkart-AdvanceAccess wiiuse ${BLUETOOTH_LIBRARY})
     elseif(WIN32)
         add_definitions(-DWIIUSE_STATIC)
         if(WIIUSE_BUILD)
-            target_link_libraries(supertuxkart wiiuse)
+            target_link_libraries(supertuxkart-AdvanceAccess wiiuse)
         else()
-            target_link_libraries(supertuxkart ${PROJECT_SOURCE_DIR}/${DEPENDENCIES}/lib/wiiuse.lib)
+            target_link_libraries(supertuxkart-AdvanceAccess ${PROJECT_SOURCE_DIR}/${DEPENDENCIES}/lib/wiiuse.lib)
         endif()
     else()
-        target_link_libraries(supertuxkart ${WIIUSE_LIBRARIES})
+        target_link_libraries(supertuxkart-AdvanceAccess ${WIIUSE_LIBRARIES})
     endif()
     add_definitions(-DENABLE_WIIUSE)
 
 endif()
 
 if(MSVC OR MINGW)
-  target_link_libraries(supertuxkart iphlpapi.lib)
-  add_custom_command(TARGET supertuxkart POST_BUILD
+  target_link_libraries(supertuxkart-AdvanceAccess iphlpapi.lib)
+  add_custom_command(TARGET supertuxkart-AdvanceAccess POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${PROJECT_SOURCE_DIR}/${DEPENDENCIES}/bin"
-        $<TARGET_FILE_DIR:supertuxkart>)
+        $<TARGET_FILE_DIR:supertuxkart-AdvanceAccess>)
   add_custom_target(stkshaders SOURCES ${STK_SHADERS})
 endif()
 
 if(MSVC)
   SET(CMAKE_SHARED_LINKER_FLAGS /MANIFEST:NO)
   add_custom_command(
-    TARGET supertuxkart POST_BUILD COMMAND "mt.exe" 
+    TARGET supertuxkart-AdvanceAccess POST_BUILD COMMAND "mt.exe"
     -manifest \"${PROJECT_SOURCE_DIR}\\windows\\dpi_aware.manifest\" 
-    -inputresource:\"$<TARGET_FILE:supertuxkart>\"\;\#1
-    -outputresource:\"$<TARGET_FILE:supertuxkart>\"\;\#1)
+    -inputresource:\"$<TARGET_FILE:supertuxkart-AdvanceAccess>\"\;\#1
+    -outputresource:\"$<TARGET_FILE:supertuxkart-AdvanceAccess>\"\;\#1)
 endif()
 
 if(MINGW)
   SET(CMAKE_SHARED_LINKER_FLAGS /MANIFEST:NO)
-  target_sources(supertuxkart PRIVATE windows/windows_config.rc)
+  target_sources(supertuxkart-AdvanceAccess PRIVATE windows/windows_config.rc)
 endif()
 
 if(MINGW)
-    target_link_libraries(supertuxkart -ldxguid -ldnsapi)
+    target_link_libraries(supertuxkart-AdvanceAccess -ldxguid -ldnsapi)
     if (NOT CMAKE_BUILD_TYPE MATCHES Debug)
-        target_link_libraries(supertuxkart -mwindows)
+        target_link_libraries(supertuxkart-AdvanceAccess -mwindows)
     endif()
     find_file(LIBGCC NAMES "libgcc_s_dw2-1.dll" "libgcc_s_sjlj-1.dll" "libgcc_s_seh-1.dll" PATHS ${CMAKE_FIND_ROOT_PATH})
     if (LIBGCC)
@@ -925,7 +925,7 @@ if (NOT APPLE)
     if (GAMERZILLA_LIBRARIES)
         message(STATUS "Gamerzilla found")
         include_directories(${GAMERZILLA_INCLUDE_DIRS})
-        target_link_libraries(supertuxkart ${GAMERZILLA_LIBRARIES})
+        target_link_libraries(supertuxkart-AdvanceAccess ${GAMERZILLA_LIBRARIES})
         add_definitions(-DGAMERZILLA)
     endif()
 endif()
@@ -935,7 +935,7 @@ if(NOT IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/data)
   message( FATAL_ERROR "${CMAKE_CURRENT_SOURCE_DIR}/data folder doesn't exist" )
 endif()
 
-# ==== Checking if stk-assets folder exists ====
+# ==== Checking if stk-aa-assets folder exists ====
 if(CHECK_ASSETS)
   if((IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/data/karts) AND
        (IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/data/library) AND
@@ -944,6 +944,9 @@ if(CHECK_ASSETS)
        (IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/data/textures) AND
        (IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/data/tracks))
     message(STATUS "Assets found in data directory")
+  elseif(IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../stk-aa-assets)
+    set(STK_ASSETS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../stk-aa-assets/)
+    message(STATUS "Assets found")
   elseif(IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../stk-assets)
     set(STK_ASSETS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../stk-assets/)
     message(STATUS "Assets found")
@@ -953,14 +956,14 @@ if(CHECK_ASSETS)
   else()
     set (CUR_DIR ${CMAKE_CURRENT_SOURCE_DIR})
     get_filename_component(PARENT_DIR ${CUR_DIR} PATH)
-    message( FATAL_ERROR "${PARENT_DIR}/stk-assets folder doesn't exist. "
+    message( FATAL_ERROR "${PARENT_DIR}/stk(-aa)-assets folder doesn't exist. "
       "Please download the stk-assets, or disable this test with -DCHECK_ASSETS=off." )
   endif()
 endif()
 
 
 # ==== Install target ====
-install(TARGETS supertuxkart RUNTIME DESTINATION ${STK_INSTALL_BINARY_DIR} BUNDLE DESTINATION .)
+install(TARGETS supertuxkart-AdvanceAccess RUNTIME DESTINATION ${STK_INSTALL_BINARY_DIR} BUNDLE DESTINATION .)
 install(DIRECTORY ${STK_DATA_DIR} DESTINATION ${STK_INSTALL_DATA_DIR} PATTERN ".svn" EXCLUDE PATTERN ".git" EXCLUDE)
 if(STK_ASSETS_DIR AND CHECK_ASSETS)
   install(DIRECTORY ${STK_ASSETS_DIR} DESTINATION ${STK_INSTALL_DATA_DIR}/data PATTERN ".svn" EXCLUDE PATTERN ".git" EXCLUDE)
