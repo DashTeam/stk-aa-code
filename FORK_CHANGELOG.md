@@ -9,6 +9,7 @@ It should be kept in mind that this changelog have only the fork changes, not th
 ### UI changes
 * New font sizes (by GustaLOLE)
 * Many improvements for overflow reduction (under construction)
+  * Fix overflow where the karts model are displayed (by GustaLOLE)
 * Adjust for skins (under construction)
 
 ### Gameplay
